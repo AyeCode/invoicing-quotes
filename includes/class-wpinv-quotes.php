@@ -232,8 +232,15 @@ class Wpinv_Quotes {
 			return;
 		}
 
-		// Accept the quote.
 		$quote = new WPInv_Invoice( $invoice );
+
+		// Only a quote awaiting an answer can be answered.
+		if ( ! $quote->is_quote() || ! $quote->has_status( 'wpi-quote-pending' ) ) {
+			wpinv_set_error( 'invalid_quote', __( 'This quote is no longer awaiting your response.', 'wpinv-quotes' ) );
+			return;
+		}
+
+		// Accept the quote.
 		new Wpinv_Quotes_Converter( $quote, 'accept' );
 
 		wp_safe_redirect( remove_query_arg( array( 'getpaid-action', 'getpaid-nonce' ) ) );
@@ -256,8 +263,15 @@ class Wpinv_Quotes {
 			return;
 		}
 
-		// Decline the quote.
 		$quote = new WPInv_Invoice( $invoice );
+
+		// Only a quote awaiting an answer can be answered.
+		if ( ! $quote->is_quote() || ! $quote->has_status( 'wpi-quote-pending' ) ) {
+			wpinv_set_error( 'invalid_quote', __( 'This quote is no longer awaiting your response.', 'wpinv-quotes' ) );
+			return;
+		}
+
+		// Decline the quote.
 		new Wpinv_Quotes_Converter( $quote, 'decline' );
 
 		wp_safe_redirect( remove_query_arg( array( 'getpaid-action', 'getpaid-nonce' ) ) );
@@ -307,7 +321,7 @@ class Wpinv_Quotes {
 
 		$quote = new WPInv_Invoice( $invoice );
 
-		if ( $quote->is_quote() ) {
+		if ( $quote->is_quote() && $quote->has_status( 'wpi-quote-pending' ) ) {
 
 			$quote->remove_item( (int) $data['item'] );
 			$quote->recalculate_total();
