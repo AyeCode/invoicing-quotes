@@ -231,7 +231,7 @@ class WPInv_REST_Quotes_Controller extends GetPaid_REST_Posts_Controller {
 			return $quote;
 		}
 
-		if ( ! empty( $request['reason'] ) ) {
+		if ( ! empty( $request['reason'] ) && $quote->is_quote() && ! $quote->has_status( 'wpi-quote-declined' ) ) {
 			update_post_meta( $quote->get_id(), '_wpinv_quote_decline_reason', wp_kses_post( $request['reason'] ) );
 		}
 
